@@ -8,10 +8,6 @@ body {
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   background: #0e1621;
   min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
 }
 
 /* ---------- Page backdrop (only visible around the phone) ---------- */
@@ -23,12 +19,15 @@ body {
   justify-content: center;
   background: radial-gradient(circle at 30% 20%, #16202b 0%, #0a0f16 70%);
   padding: 24px;
+  box-sizing: border-box;
 }
 
 /* ---------- Phone frame ---------- */
 .phone {
   width: 390px;
   height: 820px;
+  max-height: calc(100vh - 90px);
+  aspect-ratio: 390 / 820;
   background: #000;
   border-radius: 46px;
   padding: 12px;
@@ -232,6 +231,15 @@ body {
   white-space: nowrap;
 }
 .quick-chip:hover { background: #26323a; }
+.quick-chip.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: default;
+}
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 
 /* ---------- Input bar ---------- */
 .wa-inputbar {

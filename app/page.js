@@ -29,6 +29,7 @@ export default function ChatPage() {
   const [ready, setReady] = useState(false);
   const scrollRef = useRef(null);
   const pollRef = useRef(null);
+  const sendingRef = useRef(false);
 
   useEffect(() => {
     const id = getSessionId();
@@ -63,6 +64,7 @@ export default function ChatPage() {
   }
 
   async function refreshConversation(id) {
+    if (sendingRef.current) return; // don't clobber an in-flight send
     try {
       const res = await fetch(`/api/conversations/${id}`);
       const data = await res.json();
@@ -73,7 +75,8 @@ export default function ChatPage() {
   }
 
   async function sendMessage(text) {
-    if (!text.trim() || !sessionId) return;
+    if (!text.trim() || !sessionId || sendingRef.current) return;
+    sendingRef.current = true;
     setInput("");
     setTyping(true);
 
@@ -136,6 +139,8 @@ export default function ChatPage() {
       setMessages((prev) => [...prev, botMsg]);
     } finally {
       setTyping(false);
+      sendingRef.current = false;
+      refreshConversation(sessionId);
     }
   }
 
@@ -197,7 +202,11 @@ export default function ChatPage() {
 
             <div className="quick-replies">
               {QUICK_REPLIES.map((q) => (
-                <div key={q} className="quick-chip" onClick={() => sendMessage(q)}>
+                <div
+                  key={q}
+                  className={`quick-chip ${typing ? "disabled" : ""}`}
+                  onClick={() => !typing && sendMessage(q)}
+                >
                   {q}
                 </div>
               ))}
@@ -208,13 +217,14 @@ export default function ChatPage() {
                 <span className="icon-btn">😊</span>
                 <input
                   value={input}
+                  disabled={typing}
                   onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && sendMessage(input)}
+                  onKeyDown={(e) => e.key === "Enter" && !typing && sendMessage(input)}
                   placeholder="Type a message"
                 />
                 <span className="icon-btn">📎</span>
               </div>
-              <button className="send-btn" onClick={() => sendMessage(input)}>
+              <button className="send-btn" disabled={typing} onClick={() => sendMessage(input)}>
                 {input.trim() ? "➤" : "🎤"}
               </button>
             </div>
